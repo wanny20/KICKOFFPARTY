@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KICKOFF PARTY CSS</title>
+  <style>
+    :root {
+      --letter-aspect: calc(11 / 8.5);
+      --max-width: min(82vw, 520px);
+      --w: var(--max-width);
+      --h: calc(var(--w) * var(--letter-aspect));
+      --radius: 14px;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: #fff;
+      background: #050507;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(750px 520px at 50% 52%,
+          rgba(255, 199, 90, 0.92) 0%,
+          rgba(255, 170, 55, 0.45) 24%,
+          rgba(170, 20, 30, 0.65) 50%,
+          rgba(70, 0, 10, 0.78) 68%,
+          rgba(0, 0, 0, 0.92) 100%),
+        radial-gradient(1200px 900px at 50% 55%,
+          rgba(255, 210, 120, 0.10) 0%,
+          rgba(0,0,0,0) 60%);
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    .bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.30'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      opacity: 0.18;
+      pointer-events: none;
+    }
+
+    /* Confetti behind the letter */
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      perspective: 1200px;
+      perspective-origin: 50% 40%;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .shadow {
+      position: absolute;
+      width: calc(var(--w) * 0.92);
+      height: 44px;
+      transform: translateY(calc(var(--h) * 0.52));
+      filter: blur(18px);
+      background: rgba(0,0,0,.55);
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: .9;
+    }
+
+    .card-wrap {
+      position: relative;
+      width: var(--w);
+      height: var(--h);
+      transform-style: preserve-3d;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      border-radius: var(--radius);
+      will-change: transform;
+      transition: transform 420ms cubic-bezier(.2,.8,.2,1);
+      cursor: grab;
+      box-shadow:
+        0 18px 50px rgba(0,0,0,.58),
+        0 0 0 1px rgba(255,255,255,.08) inset;
+      background: rgba(255,255,255,.02);
+    }
+    .card:active { cursor: grabbing; }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .face img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .back { transform: rotateY(180deg); }
+
+    .edge {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      pointer-events: none;
+      background: linear-gradient(135deg,
+        rgba(255,255,255,.18),
+        rgba(255,255,255,0) 35%,
+        rgba(0,0,0,0) 60%,
+        rgba(0,0,0,.30));
+      mix-blend-mode: screen;
+      opacity: .55;
+      transform: translateZ(1px);
+    }
+
+    .hint {
+      position: fixed;
+      z-index: 3;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      opacity: .78;
+      background: rgba(0,0,0,.35);
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      canvas#confetti { display: none; }
+      .card { transition: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="stage">
+    <div class="shadow" aria-hidden="true"></div>
+
+    <div class="card-wrap" id="wrap">
+      <div class="card" id="card" role="button" aria-label="Flip letter">
+        <div class="face front">
+          <img src="FRONTPAGE.jpg" alt="Front of letter" draggable="false">
+          <div class="edge" aria-hidden="true"></div>
+        </div>
+        <div class="face back">
+          <img src="BACKPAGE.jpg" alt="Back of letter" draggable="false">
+          <div class="edge" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">
+    Tap/click to flip (resets rotation) • Drag to rotate • Double-tap/click to reset
+  </div>
+
+  <script>
+    // -----------------------------
+    // 3D flip + drag rotate
+    // Reset rotation on each flip
+    // -----------------------------
+    const wrap = document.getElementById('wrap');
+    const card = document.getElementById('card');
+
+    const DEFAULT_X = -6;
+    const DEFAULT_Y = 10;
+
+    let baseX = DEFAULT_X; // drag tilt X
+    let baseY = DEFAULT_Y; // drag rotate Y
+    let flipped = false;
+
+    let dragging = false;
+    let moved = false;
+    let startX = 0, startY = 0;
+    let lastTap = 0;
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function applyTransform(animate = false) {
+      card.style.transition = animate
+        ? 'transform 420ms cubic-bezier(.2,.8,.2,1)'
+        : 'none';
+
+      const flipY = flipped ? 180 : 0;
+      card.style.transform =
+        `rotateX(${baseX}deg) rotateY(${flipY}deg) rotateY(${baseY}deg)`;
+    }
+
+    applyTransform(true);
+
+    function onPointerDown(e) {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      card.setPointerCapture(e.pointerId);
+    }
+
+    function onPointerMove(e) {
+      if (!dragging) return;
+
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+
+      baseY += dx * 0.18;
+      baseX -= dy * 0.18;
+      baseX = clamp(baseX, -65, 65);
+
+      startX = e.clientX;
+      startY = e.clientY;
+
+      applyTransform(false);
+    }
+
+    function doFlip() {
+      // Reset rotation EVERY time you flip
+      baseX = DEFAULT_X;
+      baseY = DEFAULT_Y;
+
+      flipped = !flipped;
+      applyTransform(true);
+    }
+
+    function doResetAll() {
+      baseX = DEFAULT_X;
+      baseY = DEFAULT_Y;
+      flipped = false;
+      applyTransform(true);
+    }
+
+    function onPointerUp(e) {
+      if (!dragging) return;
+      dragging = false;
+
+      if (!moved) {
+        const now = Date.now();
+        const isDouble = (now - lastTap) < 320;
+        lastTap = now;
+
+        if (isDouble) doResetAll();
+        else doFlip();
+      } else {
+        applyTransform(true);
+      }
+    }
+
+    wrap.addEventListener('pointerdown', onPointerDown);
+    wrap.addEventListener('pointermove', onPointerMove);
+    wrap.addEventListener('pointerup', onPointerUp);
+    wrap.addEventListener('pointercancel', onPointerUp);
+    wrap.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // -----------------------------
+    // Golden confetti (canvas) - behind the letter
+    // -----------------------------
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    const DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    let W = 0, H = 0;
+
+    function resize() {
+      W = Math.floor(window.innerWidth);
+      H = Math.floor(window.innerHeight);
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    const confetti = [];
+    const COUNT = Math.min(160, Math.floor((W * H) / 12000));
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    const goldPalette = ['#FFD36A', '#FFC24A', '#FFB02E', '#FFE29B', '#F6C34F'];
+
+    function spawnPiece(initial = false) {
+      const size = rand(4, 10);
+      const isRect = Math.random() < 0.75;
+      confetti.push({
+        x: rand(0, W),
+        y: initial ? rand(0, H) : rand(-H * 0.2, -20),
+        w: isRect ? size * rand(0.8, 1.6) : size,
+        h: isRect ? size * rand(0.5, 1.2) : size,
+        r: rand(0, Math.PI * 2),
+        vr: rand(-0.12, 0.12),
+        vx: rand(-0.35, 0.35),
+        vy: rand(0.9, 2.2),
+        drift: rand(0.6, 1.8),
+        color: goldPalette[(Math.random() * goldPalette.length) | 0],
+        alpha: rand(0.55, 0.85),
+        shape: isRect ? 'rect' : 'diamond'
+      });
+    }
+
+    for (let i = 0; i < COUNT; i++) spawnPiece(true);
+
+    let lastT = performance.now();
+    function tick(t) {
+      const dt = Math.min(32, t - lastT);
+      lastT = t;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      for (let i = 0; i < confetti.length; i++) {
+        const p = confetti[i];
+
+        p.r += p.vr * (dt / 16);
+        p.x += (p.vx + Math.sin((p.y / 180) + p.drift) * 0.25) * (dt / 16);
+        p.y += p.vy * (dt / 16);
+
+        if (p.y > H + 30 || p.x < -50 || p.x > W + 50) {
+          confetti[i] = confetti[confetti.length - 1];
+          confetti.pop();
+          spawnPiece(false);
+          i--;
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+
+        const grad = ctx.createLinearGradient(-p.w, -p.h, p.w, p.h);
+        grad.addColorStop(0, 'rgba(255,255,255,0.05)');
+        grad.addColorStop(0.45, p.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0.18)');
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = grad;
+
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, -p.h / 2);
+          ctx.lineTo(p.w / 2, 0);
+          ctx.lineTo(0, p.h / 2);
+          ctx.lineTo(-p.w / 2, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(tick);
+    }
+
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
